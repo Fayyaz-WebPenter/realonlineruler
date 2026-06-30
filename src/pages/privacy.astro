@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NavBar from "../components/NavBar.astro";
+import Footer from "../components/Footer.astro";
+---
+<Layout title="Privacy Policy | Real Online Ruler">
+  <NavBar />
+  <main class="pt-32 pb-16 min-h-screen container-custom max-w-3xl">
+    <h1 class="text-4xl font-bold mb-8">Privacy Policy</h1>
+    <div class="prose prose-lg text-muted-foreground space-y-6">
+      <p>Last updated: {new Date().toLocaleDateString()}</p>
+      <p>
+        At Real Online Ruler, we take your privacy seriously. Our tool is designed to work entirely within your web browser. 
+      </p>
+      <h2 class="text-2xl font-bold text-foreground mt-8">Data Collection</h2>
+      <p>
+        We do not collect, transmit, or store any personal information on our servers. All calibration data (such as your screen size) is stored locally in your browser using `localStorage`. This means your data never leaves your device.
+      </p>
+      <h2 class="text-2xl font-bold text-foreground mt-8">Cookies</h2>
+      <p>
+        We do not use tracking cookies. We only use local storage to remember your measurement unit preferences and hardware calibration settings to improve your experience.
+      </p>
+    </div>
+  </main>
+  <Footer />
+</Layout>

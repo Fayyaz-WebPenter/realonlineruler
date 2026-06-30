@@ -1,0 +1,29 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NavBar from "../components/NavBar.astro";
+import Footer from "../components/Footer.astro";
+---
+<Layout title="Calibration Guide | Real Online Ruler">
+  <NavBar />
+  <main class="pt-32 pb-16 min-h-screen container-custom max-w-3xl">
+    <h1 class="text-4xl font-bold mb-8">Calibration Guide</h1>
+    <div class="prose prose-lg text-muted-foreground space-y-6">
+      <p>
+        To get perfect physical measurements, you must calibrate the ruler. Here is how:
+      </p>
+      <h2 class="text-2xl font-bold text-foreground mt-8">Method 1: Screen Diagonal (Recommended)</h2>
+      <ol class="list-decimal pl-6 space-y-2">
+        <li>Find your monitor or laptop's diagonal screen size (e.g., 15.6", 24", 27"). You can usually find this by searching your laptop model.</li>
+        <li>Click "Calibrate Ruler" on the main tool.</li>
+        <li>Enter your diagonal size in inches.</li>
+        <li>Click "Save & Calibrate". The ruler is now perfectly scaled to your hardware!</li>
+      </ol>
+      
+      <h2 class="text-2xl font-bold text-foreground mt-8">Method 2: Standard Objects</h2>
+      <p>
+        If you don't know your screen size, you can hold a standard object (like a Credit Card or a real ruler) up to the screen and adjust your browser zoom until the physical object perfectly matches the on-screen markings.
+      </p>
+    </div>
+  </main>
+  <Footer />
+</Layout>

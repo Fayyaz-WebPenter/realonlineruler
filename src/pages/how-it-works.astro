@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NavBar from "../components/NavBar.astro";
+import Footer from "../components/Footer.astro";
+---
+<Layout title="How It Works | Real Online Ruler">
+  <NavBar />
+  <main class="pt-32 pb-16 min-h-screen container-custom max-w-3xl">
+    <h1 class="text-4xl font-bold mb-8">How It Works</h1>
+    <div class="prose prose-lg text-muted-foreground space-y-6">
+      <p>
+        Your computer screen displays images using tiny dots called "pixels". By default, browsers map physical units (like inches or centimeters) to a standard assumption: 96 pixels per inch (PPI).
+      </p>
+      <p>
+        However, every physical monitor is different. A 13-inch laptop and a 27-inch desktop monitor might have the exact same number of pixels (1920x1080 resolution), but the physical size of those pixels is vastly different!
+      </p>
+      <div class="bg-surface p-6 rounded-lg border border-border my-8">
+        <h3 class="text-xl font-semibold mb-2 text-foreground">The Solution: Calibration</h3>
+        <p>
+          To show a perfectly accurate ruler on your specific screen, we need to know the true physical size of your pixels. When you enter your monitor's diagonal size (e.g. 24 inches), we use the Pythagorean theorem on your screen's pixel resolution to calculate your exact PPI, giving you a 100% accurate physical scale!
+        </p>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

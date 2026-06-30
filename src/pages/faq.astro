@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NavBar from "../components/NavBar.astro";
+import Footer from "../components/Footer.astro";
+---
+<Layout title="FAQ | Real Online Ruler">
+  <NavBar />
+  <main class="pt-32 pb-16 min-h-screen container-custom max-w-3xl">
+    <h1 class="text-4xl font-bold mb-8">Frequently Asked Questions</h1>
+    <div class="space-y-6">
+      <div class="bg-surface p-6 rounded-lg border border-border">
+        <h3 class="text-lg font-bold text-foreground mb-2">Is the online ruler accurate?</h3>
+        <p class="text-muted-foreground">Yes! By default, it uses standard browser pixel mapping which is close, but if you use the Calibration Tool to enter your exact screen size, it becomes 100% accurate for your specific hardware.</p>
+      </div>
+      <div class="bg-surface p-6 rounded-lg border border-border">
+        <h3 class="text-lg font-bold text-foreground mb-2">Why do my measurements look wrong?</h3>
+        <p class="text-muted-foreground">Check your browser zoom settings. Make sure your browser zoom is set exactly to 100% (Press Ctrl+0 or Cmd+0). Also ensure your OS display scaling matches the browser.</p>
+      </div>
+      <div class="bg-surface p-6 rounded-lg border border-border">
+        <h3 class="text-lg font-bold text-foreground mb-2">Do I need to calibrate every time?</h3>
+        <p class="text-muted-foreground">No. Once you calibrate, we save your preference securely in your local browser storage. The ruler will be accurate every time you visit.</p>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

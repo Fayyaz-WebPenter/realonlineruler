@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NavBar from "../components/NavBar.astro";
+import Footer from "../components/Footer.astro";
+---
+<Layout title="Terms of Service | Real Online Ruler">
+  <NavBar />
+  <main class="pt-32 pb-16 min-h-screen container-custom max-w-3xl">
+    <h1 class="text-4xl font-bold mb-8">Terms of Service</h1>
+    <div class="prose prose-lg text-muted-foreground space-y-6">
+      <p>Last updated: {new Date().toLocaleDateString()}</p>
+      <p>
+        By using Real Online Ruler, you agree to the following terms of service.
+      </p>
+      <h2 class="text-2xl font-bold text-foreground mt-8">Use of the Service</h2>
+      <p>
+        This tool is provided "as is", without warranty of any kind. While we strive for 100% mathematical accuracy based on your calibration inputs, we cannot be held liable for any damages or losses resulting from measurement errors. Always verify critical measurements with physical tools.
+      </p>
+      <h2 class="text-2xl font-bold text-foreground mt-8">Intellectual Property</h2>
+      <p>
+        The code, design, and branding of Real Online Ruler are protected by copyright. You may not duplicate, copy, or reuse any portion of the HTML, CSS, JavaScript, or visual design without express written permission.
+      </p>
+    </div>
+  </main>
+  <Footer />
+</Layout>

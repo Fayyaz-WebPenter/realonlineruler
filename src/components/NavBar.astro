@@ -1,0 +1,64 @@
+---
+---
+<header class="fixed top-0 inset-x-0 z-50 glass-panel border-b border-border">
+  <div class="container-custom flex items-center justify-between h-16">
+    <div class="flex items-center gap-2">
+      <a href="/" class="flex items-center gap-2 group">
+        <div class="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold text-xl group-hover:scale-105 transition-transform">
+          R
+        </div>
+        <span class="font-bold text-lg tracking-tight text-foreground">Real Online Ruler</span>
+      </a>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-6">
+      <a href="/features" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Features</a>
+      <a href="/how-it-works" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">How It Works</a>
+      <a href="/calibration-guide" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Calibration</a>
+      <a href="/faq" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">FAQ</a>
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <button id="theme-toggle" class="hidden md:inline-flex items-center justify-center text-sm font-medium transition-colors hover:bg-muted h-9 px-4 py-2 rounded-md border border-border text-foreground">
+        <span id="theme-icon-light" class="hidden">☀️ Light</span>
+        <span id="theme-icon-dark">🌙 Dark</span>
+      </button>
+      <a href="#ruler-tool" class="inline-flex items-center justify-center text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary-hover h-9 px-4 py-2 rounded-md shadow-subtle">
+        Open Ruler
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  const themeToggle = document.getElementById('theme-toggle');
+  const lightIcon = document.getElementById('theme-icon-light');
+  const darkIcon = document.getElementById('theme-icon-dark');
+  
+  // Check local storage or system preference on load
+  const isDark = localStorage.getItem('theme') === 'dark' || 
+    (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  
+  if (isDark) {
+    document.documentElement.classList.add('dark');
+    lightIcon.classList.remove('hidden');
+    darkIcon.classList.add('hidden');
+  }
+
+  themeToggle?.addEventListener('click', () => {
+    const isDarkNow = document.documentElement.classList.toggle('dark');
+    
+    if (isDarkNow) {
+      localStorage.setItem('theme', 'dark');
+      lightIcon.classList.remove('hidden');
+      darkIcon.classList.add('hidden');
+    } else {
+      localStorage.setItem('theme', 'light');
+      lightIcon.classList.add('hidden');
+      darkIcon.classList.remove('hidden');
+    }
+    
+    // Dispatch event so the ruler canvas can redraw its color
+    window.dispatchEvent(new Event('theme-changed'));
+  });
+</script>

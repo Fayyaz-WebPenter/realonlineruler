@@ -1,0 +1,33 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NavBar from "../components/NavBar.astro";
+import Footer from "../components/Footer.astro";
+---
+<Layout title="Features | Real Online Ruler">
+  <NavBar />
+  <main class="pt-32 pb-16 min-h-screen container-custom max-w-4xl">
+    <h1 class="text-4xl font-bold mb-8">Features</h1>
+    <div class="prose prose-lg text-muted-foreground">
+      <p class="mb-6">Real Online Ruler is built to be the most accurate and easy-to-use screen measuring tool on the web.</p>
+      <div class="grid md:grid-cols-2 gap-8 mt-8">
+        <div class="bg-surface p-6 rounded-lg border border-border">
+          <h3 class="text-xl font-semibold mb-2 text-foreground">Multi-Edge Support</h3>
+          <p>Measure from the Top, Bottom, Left, or Right edges. The ruler adapts dynamically.</p>
+        </div>
+        <div class="bg-surface p-6 rounded-lg border border-border">
+          <h3 class="text-xl font-semibold mb-2 text-foreground">Unit Conversion</h3>
+          <p>Instantly switch between Centimeters (cm), Millimeters (mm), Inches (in), and Pixels (px).</p>
+        </div>
+        <div class="bg-surface p-6 rounded-lg border border-border">
+          <h3 class="text-xl font-semibold mb-2 text-foreground">Hardware Calibration</h3>
+          <p>Enter your exact screen diagonal or use standard object comparison to perfectly match real-world scale.</p>
+        </div>
+        <div class="bg-surface p-6 rounded-lg border border-border">
+          <h3 class="text-xl font-semibold mb-2 text-foreground">High-DPI Ready</h3>
+          <p>Renders crystal-clear markings on Apple Retina displays and 4K monitors.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

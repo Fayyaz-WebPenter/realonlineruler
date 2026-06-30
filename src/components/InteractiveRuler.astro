@@ -1,0 +1,293 @@
+---
+---
+<section id="ruler-tool" class="relative w-full max-w-5xl mx-auto my-12 bg-surface border border-border rounded-xl shadow-elevation overflow-hidden flex flex-col transition-all duration-300">
+  <div class="p-4 border-b border-border bg-surface-hover flex flex-wrap gap-4 items-center justify-between z-20 relative">
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-foreground">Unit:</span>
+        <select id="unit-selector" class="bg-background border border-border text-sm rounded-md px-2 py-1 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50">
+          <option value="cm">Centimeters (cm)</option>
+          <option value="mm">Millimeters (mm)</option>
+          <option value="in">Inches (in)</option>
+          <option value="px">Pixels (px)</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-foreground">Edge:</span>
+        <select id="edge-selector" class="bg-background border border-border text-sm rounded-md px-2 py-1 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50">
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-2">
+      <button id="calibrate-btn" class="text-sm font-medium transition-colors hover:bg-muted h-8 px-3 rounded-md border border-border text-foreground">
+        Calibrate Ruler
+      </button>
+      <button id="fullscreen-btn" class="text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary-hover h-8 px-3 rounded-md shadow-subtle">
+        Full Screen
+      </button>
+    </div>
+  </div>
+
+  <div class="relative w-full h-[60vh] min-h-[400px] bg-background overflow-hidden" id="ruler-container">
+    <canvas id="ruler-canvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+    
+    <!-- Calibration Overlay -->
+    <div id="calibration-overlay" class="absolute inset-0 bg-background/90 backdrop-blur-sm hidden flex-col items-center justify-center p-6 z-10 text-center">
+      <h3 class="text-lg font-semibold text-foreground mb-2">Screen Calibration</h3>
+      <p class="text-sm text-muted-foreground mb-6 max-w-md">
+        For 100% accurate physical measurements, enter your monitor's diagonal size in inches (e.g. 13.3, 24, 27).
+      </p>
+      <div class="flex items-center gap-3">
+        <input type="number" id="diagonal-input" placeholder="e.g. 24" step="0.1" class="border border-border rounded-md px-3 py-2 text-foreground bg-surface w-32 focus:outline-none focus:ring-2 focus:ring-primary/50" />
+        <span class="text-sm text-foreground">inches</span>
+        <button id="save-calibration-btn" class="bg-primary text-primary-foreground hover:bg-primary-hover px-4 py-2 rounded-md font-medium text-sm transition-colors shadow-subtle">
+          Save & Calibrate
+        </button>
+      </div>
+      <button id="close-calibration-btn" class="mt-6 text-sm text-muted-foreground hover:text-foreground transition-colors underline">
+        Cancel
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  class RulerCore {
+    canvas: HTMLCanvasElement;
+    ctx: CanvasRenderingContext2D;
+    container: HTMLElement;
+    unit: 'cm' | 'mm' | 'in' | 'px' = 'cm';
+    edge: 'top' | 'bottom' | 'left' | 'right' = 'top';
+    pxPerMm: number = 3.779527; // Default 96 CSS DPI (96 / 25.4)
+    
+    constructor() {
+      this.canvas = document.getElementById('ruler-canvas') as HTMLCanvasElement;
+      this.ctx = this.canvas.getContext('2d')!;
+      this.container = document.getElementById('ruler-container') as HTMLElement;
+      
+      this.loadCalibration();
+      this.bindEvents();
+      this.resizeCanvas();
+      
+      window.addEventListener('resize', () => this.resizeCanvas());
+      window.addEventListener('theme-changed', () => {
+        setTimeout(() => this.draw(), 10);
+      });
+    }
+    
+    loadCalibration() {
+      const saved = localStorage.getItem('real-online-ruler-scale');
+      if (saved) {
+        this.pxPerMm = parseFloat(saved);
+      } else {
+        this.pxPerMm = 96 / 25.4;
+      }
+    }
+    
+    bindEvents() {
+      const unitSelector = document.getElementById('unit-selector') as HTMLSelectElement;
+      unitSelector.addEventListener('change', (e) => {
+        this.unit = (e.target as HTMLSelectElement).value as any;
+        this.draw();
+      });
+      
+      const edgeSelector = document.getElementById('edge-selector') as HTMLSelectElement;
+      edgeSelector.addEventListener('change', (e) => {
+        this.edge = (e.target as HTMLSelectElement).value as any;
+        this.resizeCanvas();
+      });
+      
+      const calibrateBtn = document.getElementById('calibrate-btn')!;
+      const closeCalBtn = document.getElementById('close-calibration-btn')!;
+      const overlay = document.getElementById('calibration-overlay')!;
+      const saveCalBtn = document.getElementById('save-calibration-btn')!;
+      const diagInput = document.getElementById('diagonal-input') as HTMLInputElement;
+      
+      calibrateBtn.addEventListener('click', () => overlay.classList.remove('hidden'));
+      closeCalBtn.addEventListener('click', () => overlay.classList.add('hidden'));
+      
+      saveCalBtn.addEventListener('click', () => {
+        const diag = parseFloat(diagInput.value);
+        if (diag > 0) {
+          const w = window.screen.width;
+          const h = window.screen.height;
+          const pxDiag = Math.sqrt(w * w + h * h);
+          const ppi = pxDiag / diag;
+          this.pxPerMm = ppi / 25.4;
+          localStorage.setItem('real-online-ruler-scale', this.pxPerMm.toString());
+          overlay.classList.add('hidden');
+          this.draw();
+        }
+      });
+      
+      const fsBtn = document.getElementById('fullscreen-btn')!;
+      fsBtn.addEventListener('click', () => {
+        const rootSection = document.getElementById('ruler-tool')!;
+        if (!document.fullscreenElement) {
+          rootSection.requestFullscreen().catch(err => {
+            console.error(`Error attempting to enable fullscreen: ${err.message}`);
+          });
+        } else {
+          document.exitFullscreen();
+        }
+      });
+      
+      document.addEventListener('fullscreenchange', () => {
+        setTimeout(() => this.resizeCanvas(), 100);
+      });
+    }
+    
+    resizeCanvas() {
+      const rect = this.container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      this.canvas.width = rect.width * dpr;
+      this.canvas.height = rect.height * dpr;
+      this.ctx.scale(dpr, dpr);
+      this.canvas.style.width = `${rect.width}px`;
+      this.canvas.style.height = `${rect.height}px`;
+      this.draw();
+    }
+    
+    draw() {
+      const width = parseFloat(this.canvas.style.width);
+      const height = parseFloat(this.canvas.style.height);
+      
+      this.ctx.clearRect(0, 0, width, height);
+      this.ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--color-foreground').trim() || '#09090b';
+      this.ctx.strokeStyle = this.ctx.fillStyle;
+      this.ctx.lineWidth = 1;
+      this.ctx.font = '11px "JetBrains Mono", monospace';
+      
+      const isVertical = this.edge === 'left' || this.edge === 'right';
+      const maxDim = isVertical ? height : width;
+      
+      if (this.unit === 'px') {
+        this.drawPxMarks(maxDim, isVertical, width, height);
+      } else if (this.unit === 'in') {
+        this.drawInchMarks(maxDim, isVertical, width, height);
+      } else {
+        this.drawMetricMarks(maxDim, isVertical, width, height);
+      }
+    }
+    
+    drawMetricMarks(maxDim: number, isVertical: boolean, width: number, height: number) {
+      const maxMm = maxDim / this.pxPerMm;
+      for (let mm = 0; mm <= maxMm; mm++) {
+        const pos = mm * this.pxPerMm;
+        let lineLen = 10;
+        let showText = false;
+        let textVal = '';
+
+        if (mm % 10 === 0) {
+          lineLen = 22;
+          showText = true;
+          textVal = (this.unit === 'cm' ? mm / 10 : mm).toString();
+        } else if (mm % 5 === 0) {
+          lineLen = 15;
+        }
+
+        this.drawLineAndText(pos, lineLen, showText, textVal, width, height);
+      }
+    }
+    
+    drawInchMarks(maxDim: number, isVertical: boolean, width: number, height: number) {
+      const pxPerIn = this.pxPerMm * 25.4;
+      const maxIn = maxDim / pxPerIn;
+      const steps = 16;
+      for (let i = 0; i <= maxIn * steps; i++) {
+        const pos = (i / steps) * pxPerIn;
+        let lineLen = 8;
+        let showText = false;
+        let textVal = '';
+
+        if (i % steps === 0) {
+          lineLen = 22;
+          showText = true;
+          textVal = (i / steps).toString();
+        } else if (i % (steps / 2) === 0) {
+          lineLen = 18;
+        } else if (i % (steps / 4) === 0) {
+          lineLen = 13;
+        } else if (i % (steps / 8) === 0) {
+          lineLen = 9;
+        }
+
+        this.drawLineAndText(pos, lineLen, showText, textVal, width, height);
+      }
+    }
+    
+    drawPxMarks(maxDim: number, isVertical: boolean, width: number, height: number) {
+      for (let px = 0; px <= maxDim; px += 10) {
+        let lineLen = 8;
+        let showText = false;
+        let textVal = '';
+
+        if (px % 100 === 0) {
+          lineLen = 22;
+          showText = true;
+          textVal = px.toString();
+        } else if (px % 50 === 0) {
+          lineLen = 14;
+        }
+
+        this.drawLineAndText(px, lineLen, showText, textVal, width, height);
+      }
+    }
+
+    drawLineAndText(pos: number, lineLen: number, showText: boolean, textVal: string, width: number, height: number) {
+      this.ctx.beginPath();
+      
+      // Shift slightly so the '0' tick isn't cut off by the left/top border
+      const offsetPos = pos + 1;
+      
+      let startX = 0, startY = 0, endX = 0, endY = 0, textX = 0, textY = 0;
+
+      if (this.edge === 'top') {
+        startX = offsetPos; startY = 0;
+        endX = offsetPos; endY = lineLen;
+        textX = offsetPos; textY = lineLen + 4;
+        this.ctx.textBaseline = 'top';
+        this.ctx.textAlign = pos === 0 ? 'left' : 'center';
+        if (pos === 0) textX += 2;
+      } else if (this.edge === 'bottom') {
+        startX = offsetPos; startY = height;
+        endX = offsetPos; endY = height - lineLen;
+        textX = offsetPos; textY = height - lineLen - 4;
+        this.ctx.textBaseline = 'bottom';
+        this.ctx.textAlign = pos === 0 ? 'left' : 'center';
+        if (pos === 0) textX += 2;
+      } else if (this.edge === 'left') {
+        startX = 0; startY = offsetPos;
+        endX = lineLen; endY = offsetPos;
+        textX = lineLen + 4; textY = offsetPos;
+        this.ctx.textAlign = 'left';
+        this.ctx.textBaseline = pos === 0 ? 'top' : 'middle';
+        if (pos === 0) textY += 2;
+      } else if (this.edge === 'right') {
+        startX = width; startY = offsetPos;
+        endX = width - lineLen; endY = offsetPos;
+        textX = width - lineLen - 4; textY = offsetPos;
+        this.ctx.textAlign = 'right';
+        this.ctx.textBaseline = pos === 0 ? 'top' : 'middle';
+        if (pos === 0) textY += 2;
+      }
+
+      this.ctx.moveTo(startX, startY);
+      this.ctx.lineTo(endX, endY);
+      this.ctx.stroke();
+
+      if (showText) {
+        this.ctx.fillText(textVal, textX, textY);
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    new RulerCore();
+  });
+</script>
