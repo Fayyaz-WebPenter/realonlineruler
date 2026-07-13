@@ -8,6 +8,9 @@
 		"directory": "./dist",
 		"binding": "ASSETS"
 	},
+	"build": {
+		"command": "npm install && npm run build"
+	},
 	"observability": {
 		"enabled": true
 	}
